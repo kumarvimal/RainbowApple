@@ -2,8 +2,6 @@ import SwiftUI
 
 struct JorvikAboutView: View {
     let appName: String
-    let repoName: String
-    let productPage: String?
 
     private var version: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
@@ -39,16 +37,6 @@ struct JorvikAboutView: View {
                     .multilineTextAlignment(.center)
             }
 
-            HStack(spacing: 16) {
-                Link("Source Code", destination: URL(string: "https://github.com/PerpetualBeta/\(repoName)")!)
-                    .font(.caption)
-
-                if let page = productPage {
-                    Link("Product Page", destination: URL(string: "https://jorviksoftware.cc/\(page)")!)
-                        .font(.caption)
-                }
-            }
-
             Button("Close") {
                 NSApp.keyWindow?.close()
             }
@@ -63,7 +51,7 @@ struct JorvikAboutView: View {
     /// object alive after the user closes it; we just re-show.
     private static var existingWindow: NSWindow?
 
-    static func showWindow(appName: String, repoName: String, productPage: String? = nil) {
+    static func showWindow(appName: String) {
         if let window = existingWindow {
             // If the cached window is hidden, bring it to the active space so
             // the user isn't yanked to wherever it was last shown. If it's
@@ -83,11 +71,7 @@ struct JorvikAboutView: View {
             return
         }
 
-        let controller = NSHostingController(rootView: JorvikAboutView(
-            appName: appName,
-            repoName: repoName,
-            productPage: productPage
-        ))
+        let controller = NSHostingController(rootView: JorvikAboutView(appName: appName))
 
         controller.view.layoutSubtreeIfNeeded()
 

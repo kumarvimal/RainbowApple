@@ -1,8 +1,7 @@
 # RainbowApple — colourful menu-bar apple logo.
 #
 # Release pipeline delegated to the shared `release.mk` from
-# PerpetualBeta/jorvik-release. swiftc project, embedded Sparkle,
-# dual-ship (.zip + .pkg).
+# PerpetualBeta/jorvik-release. swiftc project, dual-ship (.zip + .pkg).
 
 BUNDLE_NAME      := RainbowApple
 BUNDLE_TYPE      := app
@@ -17,7 +16,4 @@ SWIFT_SOURCES    := main.swift \
 
 PACKAGE_TYPE     := zip
 ALSO_SHIP_PKG    := true
-EMBEDDED_FRAMEWORKS := Sparkle
-ENTITLEMENTS     := RainbowApple.entitlements
-
 include ../jorvik-release/release.mk

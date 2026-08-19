@@ -59,7 +59,20 @@ Right-click the small Apple icon in the menu bar and choose **Settings…** to c
 
 If you've hidden the status icon and want it back, simply re-open RainbowApple from your Applications folder — it reappears immediately.
 
-Auto-updates are handled by Sparkle. Use the **Check for Updates…** entry in the right-click menu to check on demand; Sparkle's prompt offers an "Automatically download and install updates in the future" checkbox the first time an update is available.
+This offline build has no updater or other network functionality. To update it,
+pull the latest source, rebuild, and replace the installed app.
+
+### Offline update workflow
+
+```bash
+git pull --ff-only
+gmake release VERSION=1.2.0 BUILD_NUMBER=$(date +%Y%m%d%H%M%S)
+open .build
+```
+
+Quit RainbowApple, then use Finder to drag the newly built app into
+`/Applications` and choose **Replace**. The application never checks for newer
+versions itself.
 
 ## Quitting
 

@@ -6,8 +6,8 @@ import ApplicationServices
 ///  - Menu Bar (show/hide the status item; relaunch restores it)
 ///  - Menu Bar Icon (JorvikKit's standard pill settings)
 ///
-/// Launch at Login and Updates sections are provided by JorvikSettingsView
-/// itself, so they don't need to appear here.
+/// Launch at Login is provided by JorvikSettingsView itself, so it doesn't
+/// need to appear here.
 struct RainbowAppleSettingsContent: View {
     var onPillChanged: () -> Void
 

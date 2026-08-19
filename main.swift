@@ -3,7 +3,6 @@ import CoreText
 import SwiftUI
 import ServiceManagement
 import ApplicationServices
-import Sparkle
 
 // MARK: - Rainbow Apple Logo View
 
@@ -297,13 +296,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 && loc.y >= topCG && loc.y <= topCG + topProximityBand
         }
     }
-    let sparkleUserDriverDelegate = RainbowAppleUserDriverDelegate()
-    lazy var sparkleUpdater = SPUStandardUpdaterController(
-        startingUpdater: true,
-        updaterDelegate: nil,
-        userDriverDelegate: sparkleUserDriverDelegate
-    )
-
     func applicationDidFinishLaunching(_ notification: Notification) {
         migrateLegacyPillColorKey()
 
@@ -314,7 +306,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         createOverlayWindow()
         repositionOverlay()
         createStatusItem()
-        _ = sparkleUpdater  // forces lazy init so Sparkle starts at launch
 
         // Immediate response to known events
         NotificationCenter.default.addObserver(
@@ -710,11 +701,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc func openAbout() {
-        JorvikAboutView.showWindow(
-            appName: "RainbowApple",
-            repoName: "RainbowApple",
-            productPage: "utilities/rainbowapple"
-        )
+        JorvikAboutView.showWindow(appName: "RainbowApple")
     }
 
     @objc func openSettings() {
@@ -737,22 +724,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             appName: "RainbowApple",
             aboutAction: #selector(openAbout),
             settingsAction: #selector(openSettings),
-            target: self,
-            actions: [
-                JorvikMenuBuilder.ActionItem(
-                    title: "Check for Updates\u{2026}",
-                    action: #selector(checkForUpdates(_:)),
-                    target: self
-                )
-            ]
+            target: self
         )
 
         applyPill()
-    }
-
-    @objc func checkForUpdates(_ sender: Any?) {
-        NSRunningApplication.current.activate(options: [.activateAllWindows])
-        sparkleUpdater.checkForUpdates(sender)
     }
 
     /// Create or tear down the status-bar item to match the persisted
@@ -772,61 +747,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         JorvikStatusItemVisibility.handleReopen()
         return true
-    }
-}
-
-/// Keeps Sparkle's update UI visible across the whole session, including
-/// when the user switches to another app mid-download. See KB:
-/// `conventions/sparkle-integration.md` §6 for the rationale.
-final class RainbowAppleUserDriverDelegate: NSObject, SPUStandardUserDriverDelegate {
-    private var sessionObserver: NSObjectProtocol?
-    private var elevatedWindows: [(window: NSWindow, originalLevel: NSWindow.Level)] = []
-
-    func standardUserDriverWillShowModalAlert() {
-        bringForward()
-    }
-
-    func standardUserDriverWillHandleShowingUpdate(_ handleShowingUpdate: Bool, forUpdate update: SUAppcastItem, state: SPUUserUpdateState) {
-        startFocusGuard()
-        bringForward()
-    }
-
-    func standardUserDriverWillFinishUpdateSession() {
-        stopFocusGuard()
-    }
-
-    private func bringForward() {
-        NSRunningApplication.current.activate(options: [.activateAllWindows])
-        elevateAllWindows()
-    }
-
-    private func startFocusGuard() {
-        guard sessionObserver == nil else { return }
-        sessionObserver = NotificationCenter.default.addObserver(
-            forName: NSWindow.didBecomeKeyNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            self?.bringForward()
-        }
-    }
-
-    private func stopFocusGuard() {
-        if let obs = sessionObserver {
-            NotificationCenter.default.removeObserver(obs)
-            sessionObserver = nil
-        }
-        for entry in elevatedWindows {
-            entry.window.level = entry.originalLevel
-        }
-        elevatedWindows.removeAll()
-    }
-
-    private func elevateAllWindows() {
-        for window in NSApp.windows where window.isVisible && window.level == .normal {
-            elevatedWindows.append((window, window.level))
-            window.level = .floating
-        }
     }
 }
 
