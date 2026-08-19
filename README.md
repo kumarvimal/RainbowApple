@@ -7,21 +7,77 @@ A tiny macOS utility that replaces the grey Apple logo in the menu bar with the 
 ## Requirements
 
 - macOS 14 (Sonoma) or later
+- Apple Command Line Tools (`xcode-select --install`)
+- [Homebrew](https://brew.sh)
 
-## Installation
+## Build and Install the Offline Version
 
-Two formats on every release — both signed and notarised, pick whichever suits:
+This fork contains no updater, embedded Sparkle framework, or other network
+functionality. Build it locally and update it manually from source.
 
-- **[Installer (`.pkg`)](https://github.com/PerpetualBeta/RainbowApple/releases/latest/download/RainbowApple.pkg)** — recommended for first-time installs. Double-click to run; macOS Installer places the app in `/Applications` without quarantine or App Translocation.
-- **[Download (`.zip`)](https://github.com/PerpetualBeta/RainbowApple/releases/latest)** — unzip and drag `RainbowApple.app` to your Applications folder.
+### First-time setup
 
-Or install it with [Homebrew](https://brew.sh):
+The two repositories must be sibling directories because RainbowApple's
+`Makefile` includes `../jorvik-release/release.mk`.
 
-```sh
-brew install --cask perpetualbeta/jorvik/rainbowapple
+```bash
+brew install make
+
+mkdir -p ~/Developer
+cd ~/Developer
+git clone https://github.com/PerpetualBeta/jorvik-release.git
+git clone --branch feat/offline-no-updates https://github.com/kumarvimal/RainbowApple.git
+
+cd RainbowApple
+gmake release VERSION=1.2.0 BUILD_NUMBER="$(date +%Y%m%d%H%M%S)"
 ```
 
-After installation, launch RainbowApple — the rainbow Apple logo appears over the system Apple icon in the menu bar.
+The build creates these files in `.build/`:
+
+- `RainbowApple.app` — the locally signed application
+- `RainbowApple.zip` — an archive of the application
+- `RainbowApple.pkg` — an unsigned local installer package
+
+Verify the application before installing it:
+
+```bash
+codesign --verify --deep --strict --verbose=2 .build/RainbowApple.app
+test ! -e .build/RainbowApple.app/Contents/Frameworks
+```
+
+The first command should report that the app is valid. The second should
+produce no output and exit successfully, confirming that no third-party
+framework is embedded.
+
+Install it by opening the build directory:
+
+```bash
+open .build
+```
+
+Drag `RainbowApple.app` into `/Applications` and choose **Replace** if Finder
+asks. Then launch RainbowApple from Applications.
+
+On first launch, enable RainbowApple under **System Settings → Privacy &
+Security → Accessibility**. This permission lets the app locate the system
+Apple menu item precisely; it is not used for network access.
+
+### Updating later
+
+RainbowApple never checks for updates. To rebuild from the latest source:
+
+```bash
+cd ~/Developer/RainbowApple
+git pull --ff-only
+gmake clean
+gmake release VERSION=1.2.0 BUILD_NUMBER="$(date +%Y%m%d%H%M%S)"
+open .build
+```
+
+Quit the running RainbowApple, drag the rebuilt app into `/Applications`, and
+choose **Replace**. Launch it again afterward. Because local builds use ad-hoc
+signatures, macOS may ask you to grant Accessibility permission again after a
+rebuild.
 
 ## How It Works
 
@@ -59,39 +115,9 @@ Right-click the small Apple icon in the menu bar and choose **Settings…** to c
 
 If you've hidden the status icon and want it back, simply re-open RainbowApple from your Applications folder — it reappears immediately.
 
-This offline build has no updater or other network functionality. To update it,
-pull the latest source, rebuild, and replace the installed app.
-
-### Offline update workflow
-
-```bash
-git pull --ff-only
-gmake release VERSION=1.2.0 BUILD_NUMBER=$(date +%Y%m%d%H%M%S)
-open .build
-```
-
-Quit RainbowApple, then use Finder to drag the newly built app into
-`/Applications` and choose **Replace**. The application never checks for newer
-versions itself.
-
 ## Quitting
 
 Right-click the small Apple icon in the menu bar (the status bar item) and choose **Quit RainbowApple**. If you've hidden that icon, re-open RainbowApple from your Applications folder first to bring it back, then quit from the menu.
-
-## Building from Source
-
-The build pipeline is driven by the shared [`release.mk`](https://github.com/PerpetualBeta/jorvik-release) Make include — a sibling checkout of the `jorvik-release` repo at `../jorvik-release/` is required. The project Makefile is ~15 lines: it declares identity and `include`s the shared recipe.
-
-```bash
-brew install make   # GNU Make 4+, if you do not already have gmake
-git clone https://github.com/PerpetualBeta/jorvik-release.git
-git clone https://github.com/PerpetualBeta/RainbowApple.git
-cd RainbowApple
-gmake build         # compile-only sanity check (swiftc)
-gmake release VERSION=1.0.0 BUILD_NUMBER=$(date +%Y%m%d%H%M%S)   # full signed/notarised pipeline
-```
-
-Without `SIGN_ID` / `INSTALLER_SIGN_ID` / `NOTARY_PROFILE`, `release.mk` falls back to ad-hoc signing and skips notarisation — fine for parse-checking the recipe, not for shipping. The full variable contract is documented in [`PerpetualBeta/jorvik-release`](https://github.com/PerpetualBeta/jorvik-release).
 
 ## Alignment
 
