@@ -561,11 +561,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             // A menu bar is at a screen's top edge — settled flush with it, or
             // above it mid slide (the reveal/hide animation moves the real
             // window bounds) — and at least half as wide as that screen.
-            // Nothing else lives at this window level.
+            // Screenshot's launcher also uses this level for a full-screen
+            // window. Only accept thin strips, or its height scales the apple
+            // to almost the full screen in the mathematical fallback.
             let isBar = NSScreen.screens.contains { screen in
                 rect.maxY >= screen.frame.maxY - 1
                     && rect.minY <= screen.frame.maxY + 1
                     && rect.width >= screen.frame.width * 0.5
+                    && rect.height > 0
+                    && rect.height <= screen.frame.height * 0.1
             }
             return isBar ? rect : nil
         }
